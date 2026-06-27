@@ -1,0 +1,33 @@
+{
+  "status": "success",
+  "meta": {
+    "task_type": "risk_scan",
+    "target": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+    "chain": "ethereum",
+    "depth": "standard",
+    "generated_at": "2024-06-27T12:00:00Z",
+    "data_sources": ["onchain_rpc", "block_explorers"]
+  },
+  "findings": [
+    {
+      "category": "Identity",
+      "finding": "Entity identified as standard contract",
+      "severity": "info",
+      "confidence": "high",
+      "evidence": ["On-chain code hash matching"],
+      "detail": "The target was successfully identified."
+    }
+  ],
+  "metrics": {
+    "interaction_count": 150,
+    "unique_addresses": 42
+  },
+  "summary": {
+    "risk_level": "low",
+    "flags_count": 0,
+    "key_observations": ["No suspicious patterns detected."],
+    "recommended_actions": ["Proceed with caution."]
+  },
+  "limitations": ["Mock analysis result."],
+  "raw_references": {}
+}
