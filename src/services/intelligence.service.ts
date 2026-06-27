@@ -15,7 +15,6 @@ export class IntelligenceService {
 
     try {
       // 2. Mocking actual on-chain analysis
-      // In a production environment, this would integrate with blockchain data providers.
       // Defaulting to inconclusive risk to stay conservative.
       const output = await this.mockAnalysis(input);
 
@@ -42,9 +41,11 @@ export class IntelligenceService {
       metrics: {},
       summary: {
         risk_level: 'inconclusive',
+        confidence: 'low',
         flags_count: 0,
         key_observations: [],
-        recommended_actions: []
+        recommended_actions: [],
+        recommended_next_checks: []
       },
       limitations: ['Task was refused due to safety policies'],
       raw_references: {},
@@ -67,9 +68,11 @@ export class IntelligenceService {
       metrics: {},
       summary: {
         risk_level: 'inconclusive',
+        confidence: 'low',
         flags_count: 0,
         key_observations: [],
-        recommended_actions: []
+        recommended_actions: [],
+        recommended_next_checks: []
       },
       limitations: ['An error occurred during processing'],
       raw_references: {},
@@ -81,7 +84,6 @@ export class IntelligenceService {
     // Simulate delay
     await new Promise(resolve => setTimeout(resolve, 100));
 
-    // Default to inconclusive as we don't have real data providers wired up yet
     return {
       status: 'success',
       meta: {
@@ -107,9 +109,11 @@ export class IntelligenceService {
       },
       summary: {
         risk_level: 'inconclusive',
+        confidence: 'inconclusive',
         flags_count: 0,
         key_observations: ['Analysis is inconclusive without real data source integration.'],
-        recommended_actions: ['Integrate real data providers (e.g. Alchemy, Etherscan) for full risk assessment.']
+        recommended_actions: ['Integrate real data providers for full risk assessment.'],
+        recommended_next_checks: ['Verify contract source code', 'Check liquidity lock status']
       },
       limitations: ['This is a mock response; no real on-chain data was scanned.'],
       raw_references: {}

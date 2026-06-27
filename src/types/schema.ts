@@ -48,16 +48,18 @@ export const TaskOutputSchema = z.object({
     target: z.string(),
     chain: z.string().nullable(),
     depth: z.enum(['quick', 'standard', 'deep']),
-    generated_at: z.string(),
+    generated_at: z.string(), // ISO8601
     data_sources: z.array(z.string())
   }),
   findings: z.array(FindingSchema),
   metrics: z.record(z.any()),
   summary: z.object({
     risk_level: RiskLevelSchema,
+    confidence: ConfidenceSchema,
     flags_count: z.number(),
     key_observations: z.array(z.string()),
-    recommended_actions: z.array(z.string())
+    recommended_actions: z.array(z.string()),
+    recommended_next_checks: z.array(z.string())
   }),
   limitations: z.array(z.string()),
   raw_references: z.record(z.any()),
