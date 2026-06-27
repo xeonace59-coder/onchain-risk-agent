@@ -1,0 +1,48 @@
+{
+  "name": "onchain-intel-agent",
+  "version": "1.0.0",
+  "description": "Production-grade on-chain intelligence agent for token, contract, wallet, pool, and liquidity analysis",
+  "capabilities": [
+    "risk_scan",
+    "contract_review",
+    "token_profile",
+    "wallet_exposure_check",
+    "liquidity_check",
+    "holder_distribution_check",
+    "monitoring_snapshot",
+    "entity_normalization"
+  ],
+  "defaults": {
+    "depth": "standard",
+    "output_mode": "json",
+    "chain": null
+  },
+  "directories": {
+    "root": "C:\\Users\\MoltBotTest\\Documents\\onchian agent",
+    "jobs": "jobs",
+    "skills": "skills",
+    "output": "output",
+    "config": "config"
+  },
+  "data_source_priority": [
+    "onchain_rpc",
+    "block_explorers",
+    "dex_apis",
+    "security_rankings",
+    "community"
+  ],
+  "confidence_rules": {
+    "cross_verified_2plus": "high",
+    "single_reputable": "medium",
+    "single_unverified": "low",
+    "no_data": "inconclusive"
+  },
+  "risk_levels": [
+    "critical",
+    "high",
+    "medium",
+    "low",
+    "inconclusive"
+  ],
+  "created_at": "2026-06-27T00:00:00Z"
+}
