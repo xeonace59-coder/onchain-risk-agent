@@ -2,12 +2,13 @@
   "name": "onchain-intel-agent",
   "version": "1.0.0",
   "description": "Production-grade on-chain intelligence agent",
-  "main": "dist/api/server.js",
+  "main": "dist/src/api/server.js",
   "scripts": {
     "dev": "ts-node src/api/server.ts",
     "build": "tsc",
-    "start": "node dist/api/server.js",
-    "test": "NODE_ENV=test jest"
+    "start": "node dist/src/api/server.js",
+    "test": "cross-env NODE_ENV=test jest",
+    "stress-test": "npm run build && cross-env NODE_ENV=test node dist/tests/stress_test.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
@@ -22,7 +23,9 @@
     "@types/jest": "^29.5.12",
     "@types/node": "^20.14.2",
     "@types/supertest": "^6.0.2",
+    "cross-env": "^7.0.3",
     "jest": "^29.7.0",
+    "jest-util": "^29.7.0",
     "supertest": "^7.0.0",
     "ts-jest": "^29.1.4"
   }

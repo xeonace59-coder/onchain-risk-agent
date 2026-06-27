@@ -20,7 +20,7 @@ export const TaskInputSchema = z.object({
   output_mode: z.enum(['json', 'markdown', 'both']).default('json'),
   compare_targets: z.array(z.string()).default([]),
   user_goal: z.string().nullable().optional(),
-  constraints: z.record(z.any()).optional().default({}),
+  constraints: z.record(z.any()).default({}),
   notes: z.string().nullable().optional(),
 });
 
@@ -48,7 +48,7 @@ export const TaskOutputSchema = z.object({
     target: z.string(),
     chain: z.string().nullable(),
     depth: z.enum(['quick', 'standard', 'deep']),
-    generated_at: z.string(), // ISO8601
+    generated_at: z.string(),
     data_sources: z.array(z.string())
   }),
   findings: z.array(FindingSchema),

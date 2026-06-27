@@ -15,7 +15,8 @@ export class IntelligenceService {
 
     try {
       // 2. Mocking actual on-chain analysis
-      // In a real production app, this would call external APIs or RPCs with retries.
+      // In a production environment, this would integrate with blockchain data providers.
+      // Defaulting to inconclusive risk to stay conservative.
       const output = await this.mockAnalysis(input);
 
       logger.info('Task processed successfully', { metadata: { task_type: input.task_type, target: input.target } });
@@ -77,11 +78,10 @@ export class IntelligenceService {
   }
 
   private async mockAnalysis(input: TaskInput): Promise<TaskOutput> {
-    // Simulate some delay
+    // Simulate delay
     await new Promise(resolve => setTimeout(resolve, 100));
 
-    const dataSources = ['onchain_rpc', 'block_explorers'];
-
+    // Default to inconclusive as we don't have real data providers wired up yet
     return {
       status: 'success',
       meta: {
@@ -90,29 +90,28 @@ export class IntelligenceService {
         chain: input.chain || 'ethereum',
         depth: input.depth,
         generated_at: new Date().toISOString(),
-        data_sources: dataSources
+        data_sources: ['mock_provider']
       },
       findings: [
         {
-          category: 'Identity',
-          finding: 'Entity identified as standard contract',
+          category: 'Analysis',
+          finding: 'Provider connection established',
           severity: 'info',
           confidence: 'high',
-          evidence: ['On-chain code hash matching'],
-          detail: `The target ${input.target} was successfully identified.`
+          evidence: ['Mock connection active'],
+          detail: `Initial connection to analysis provider for ${input.target} was successful.`
         }
       ],
       metrics: {
-        interaction_count: 150,
-        unique_addresses: 42
+        provider_calls: 1
       },
       summary: {
-        risk_level: 'low',
+        risk_level: 'inconclusive',
         flags_count: 0,
-        key_observations: ['No suspicious patterns detected in mock analysis.'],
-        recommended_actions: ['Proceed with standard caution.']
+        key_observations: ['Analysis is inconclusive without real data source integration.'],
+        recommended_actions: ['Integrate real data providers (e.g. Alchemy, Etherscan) for full risk assessment.']
       },
-      limitations: ['This is a mock response for demonstration purposes.'],
+      limitations: ['This is a mock response; no real on-chain data was scanned.'],
       raw_references: {}
     };
   }
