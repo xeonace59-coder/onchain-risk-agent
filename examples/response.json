@@ -1,0 +1,34 @@
+{
+  "status": "success",
+  "meta": {
+    "task_type": "risk_scan",
+    "target": "0x71C7656EC7ab88b098defB751B7401B5f6d8976F",
+    "chain": "ethereum",
+    "depth": "standard",
+    "generated_at": "2024-06-27T14:00:00Z",
+    "data_sources": ["mock_provider"]
+  },
+  "findings": [
+    {
+      "category": "Analysis",
+      "finding": "Provider connection established",
+      "severity": "info",
+      "confidence": "high",
+      "evidence": ["Mock connection active"],
+      "detail": "Initial connection to analysis provider was successful."
+    }
+  ],
+  "metrics": {
+    "provider_calls": 1
+  },
+  "summary": {
+    "risk_level": "inconclusive",
+    "confidence": "inconclusive",
+    "flags_count": 0,
+    "key_observations": ["Analysis is inconclusive without real data source integration."],
+    "recommended_actions": ["Integrate real data providers for full risk assessment."],
+    "recommended_next_checks": ["Verify contract source code", "Check liquidity lock status"]
+  },
+  "limitations": ["Mock response; no real on-chain data scanned."],
+  "raw_references": {}
+}
