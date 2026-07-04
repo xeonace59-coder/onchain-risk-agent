@@ -6,7 +6,8 @@ export class MoralisProvider {
   private baseUrl: string;
 
   constructor() {
-    this.apiKey = process.env.MORALIS_API_KEY || '';
+    // Support both MORALIS_API_KEY and COINGECKO_API_KEY as fallback
+    this.apiKey = process.env.MORALIS_API_KEY || process.env.COINGECKO_API_KEY || '';
     this.baseUrl = 'https://deep-index.moralis.io/api/v2.2';
   }
 
