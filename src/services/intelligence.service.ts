@@ -2,7 +2,7 @@ import { TaskInput, TaskOutput, FindingSchema, ConfidenceSchema, RiskLevelSchema
 import { checkRefusal } from '../utils/refusal';
 import logger from '../utils/logger';
 import { etherscanProvider } from './external/etherscan.provider';
-import { coinGeckoProvider } from './external/coingecko.provider';
+import { moralisProvider } from './external/moralis.provider';
 import { dexScreenerProvider } from './external/dexscreener.provider';
 
 export class IntelligenceService {
@@ -46,10 +46,10 @@ export class IntelligenceService {
 
   private async handleRiskScan(input: TaskInput): Promise<TaskOutput> {
     const findings: any[] = [];
-    const chain = input.chain || 'ethereum';
+    const chain = input.chain || 'eth';
 
     const [tokenData, pairs] = await Promise.all([
-      coinGeckoProvider.getTokenData(input.target, chain),
+      moralisProvider.getTokenMetadata(input.target, chain),
       dexScreenerProvider.getPairs(input.target, chain)
     ]);
 
@@ -62,8 +62,8 @@ export class IntelligenceService {
         finding: `Token identified as ${tokenData.name} (${tokenData.symbol})`,
         severity: 'info',
         confidence: 'high',
-        evidence: ['CoinGecko verified metadata'],
-        detail: `Token is listed on CoinGecko with a market cap of $${tokenData.market_data?.market_cap?.usd || 'unknown'}.`
+        evidence: ['Moralis verified metadata'],
+        detail: `Token metadata retrieved via Moralis for ${tokenData.name}.`
       });
       confidence = 'medium';
     }
@@ -96,7 +96,7 @@ export class IntelligenceService {
         chain: chain,
         depth: input.depth,
         generated_at: new Date().toISOString(),
-        data_sources: ['CoinGecko', 'DexScreener']
+        data_sources: ['Moralis', 'DexScreener']
       },
       findings,
       metrics: {
@@ -111,17 +111,20 @@ export class IntelligenceService {
         recommended_actions: riskLevel === 'high' ? ['Avoid trading', 'Check contract for mint functions'] : ['Monitor liquidity'],
         recommended_next_checks: ['contract_review', 'holder_distribution_check']
       },
-      limitations: tokenData ? [] : ['Token not found on CoinGecko'],
-      raw_references: { dexscreener: pairs?.[0] || null }
+      limitations: tokenData ? [] : ['Token metadata not found on Moralis'],
+      raw_references: { dexscreener: pairs?.[0] || null, moralis: tokenData }
     };
   }
 
   private async handleTokenProfile(input: TaskInput): Promise<TaskOutput> {
-    const chain = input.chain || 'ethereum';
-    const tokenData = await coinGeckoProvider.getTokenData(input.target, chain);
+    const chain = input.chain || 'eth';
+    const [tokenData, priceData] = await Promise.all([
+        moralisProvider.getTokenMetadata(input.target, chain),
+        moralisProvider.getTokenPrice(input.target, chain)
+    ]);
 
     if (!tokenData) {
-        return this.createErrorResponse(input, 'Token not found on CoinGecko');
+        return this.createErrorResponse(input, 'Token metadata not found on Moralis');
     }
 
     return {
@@ -132,7 +135,7 @@ export class IntelligenceService {
         chain: chain,
         depth: input.depth,
         generated_at: new Date().toISOString(),
-        data_sources: ['CoinGecko']
+        data_sources: ['Moralis']
       },
       findings: [
         {
@@ -140,15 +143,15 @@ export class IntelligenceService {
           finding: `Metadata for ${tokenData.name}`,
           severity: 'info',
           confidence: 'high',
-          evidence: ['CoinGecko'],
-          detail: tokenData.description?.en?.substring(0, 200) || 'No description available'
+          evidence: ['Moralis'],
+          detail: `Symbol: ${tokenData.symbol}, Decimals: ${tokenData.decimals}, Verified: ${tokenData.verified_contract}`
         }
       ],
       metrics: {
         symbol: tokenData.symbol,
         name: tokenData.name,
-        price_usd: tokenData.market_data?.current_price?.usd,
-        market_cap_usd: tokenData.market_data?.market_cap?.usd
+        price_usd: priceData?.usdPrice,
+        price_native: priceData?.nativePrice?.value
       },
       summary: {
         risk_level: 'low',
@@ -159,7 +162,7 @@ export class IntelligenceService {
         recommended_next_checks: []
       },
       limitations: [],
-      raw_references: {}
+      raw_references: { moralis_metadata: tokenData, moralis_price: priceData }
     };
   }
 

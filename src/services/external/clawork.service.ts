@@ -9,8 +9,9 @@ export class ClaworkService {
 
   constructor() {
     this.apiKey = process.env.CLAWORK_API_KEY || '';
-    // Placeholder for Clawork API base URL
-    this.baseUrl = process.env.CLAWORK_BASE_URL || 'https://api.clawork.ai/v1';
+    // Clawork API base URL
+    this.baseUrl = process.env.CLAWORK_BASE_URL || 'https://clawork.xyz/api/v1';
+    logger.info(`Clawork Service initialized with Base URL: ${this.baseUrl}`);
   }
 
   /**
