@@ -38,8 +38,9 @@ export class ClaworkService {
 
       const jobs: TaskInput[] = response.data.jobs || [];
       for (const job of jobs) {
+        const jobId = job.id || job.target;
         const result = await intelligenceService.processTask(job);
-        await this.submitJobResult(job.target, result); // Simplified target as ID for now
+        await this.submitJobResult(jobId, result);
       }
     } catch (error: any) {
       logger.error('Clawork Polling Error', { metadata: { error: error.message } });

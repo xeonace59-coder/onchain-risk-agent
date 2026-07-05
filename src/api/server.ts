@@ -13,7 +13,11 @@ const port = process.env.PORT || 3000;
 
 app.use(express.json());
 
-// Health Check
+// Root and Health Check
+app.get('/', (req, res) => {
+  res.json({ name: 'Onchain Intel Agent', version: '1.0.0', status: 'live' });
+});
+
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
