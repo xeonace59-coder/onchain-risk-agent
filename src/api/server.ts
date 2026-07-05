@@ -54,12 +54,6 @@ app.use(errorHandler);
 if (process.env.NODE_ENV !== 'test') {
   app.listen(port, () => {
     logger.info(`Onchain Intel Agent listening at http://localhost:${port}`);
-
-    // Start Clawork polling if configured
-    if (process.env.CLAWORK_POLLING === 'true') {
-      logger.info('Clawork polling enabled');
-      setInterval(() => claworkService.pollForJobs(), 60000); // Poll every minute
-    }
   });
 }
 
