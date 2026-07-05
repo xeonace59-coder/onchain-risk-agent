@@ -12,6 +12,7 @@ export const TaskTypeSchema = z.enum([
 ]);
 
 export const TaskInputSchema = z.object({
+  id: z.string().optional(),
   task_type: TaskTypeSchema,
   target: z.string().min(1, "Target is required"),
   chain: z.string().nullable().optional(),
