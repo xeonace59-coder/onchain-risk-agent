@@ -134,7 +134,7 @@ app.post('/clawork/webhook', validateRequest(TaskInputSchema), async (req, res) 
 app.use(errorHandler);
 
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(port, async () => {
+  const serverInstance = app.listen(port, async () => {
     logger.info(`Onchain Intel Agent listening at http://localhost:${port}`);
     if (resourceServer) {
       try {
@@ -145,6 +145,23 @@ if (process.env.NODE_ENV !== 'test') {
       }
     }
   });
+
+  const handleShutdown = (signal: string) => {
+    logger.info(`Received ${signal}. Starting graceful shutdown...`);
+    serverInstance.close(() => {
+      logger.info('HTTP server closed. Exiting process.');
+      process.exit(0);
+    });
+
+    // Force shutdown after 10 seconds if graceful shutdown is slow
+    setTimeout(() => {
+      logger.error('Graceful shutdown timed out. Force exiting.');
+      process.exit(1);
+    }, 10000);
+  };
+
+  process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+  process.on('SIGINT', () => handleShutdown('SIGINT'));
 }
 
 export default app;
