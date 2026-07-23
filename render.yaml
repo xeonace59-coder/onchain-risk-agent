@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: onchain-risk-agent
+    env: node
+    buildCommand: npm install && npm run build
+    startCommand: node dist/src/api/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: OKX_API_KEY
+        sync: false
+      - key: OKX_SECRET_KEY
+        sync: false
+      - key: OKX_PASSPHRASE
+        sync: false
