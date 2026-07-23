@@ -22,6 +22,16 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
+app.get('/debug/env', (req, res) => {
+  res.json({
+    has_okx_api_key: !!process.env.OKX_API_KEY,
+    has_okx_secret_key: !!process.env.OKX_SECRET_KEY,
+    has_okx_passphrase: !!process.env.OKX_PASSPHRASE,
+    okx_api_key_length: process.env.OKX_API_KEY ? process.env.OKX_API_KEY.length : 0,
+    node_env: process.env.NODE_ENV,
+  });
+});
+
 function reportAppAndServerSetup() {
   return express();
 }
