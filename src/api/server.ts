@@ -104,6 +104,10 @@ if (okxApiKey && okxSecretKey && okxPassphrase) {
   logger.warn('OKX API credentials missing. Running POST /task without x402 payment protection.');
 }
 
+// Coinbase Agent.market / MCP-Hive x402 Route Integration
+import x402Router from './x402-route';
+app.use(x402Router);
+
 // Task Endpoint
 app.post('/task', validateRequest(TaskInputSchema), async (req, res) => {
   try {
