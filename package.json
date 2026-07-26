@@ -6,10 +6,9 @@
   "scripts": {
     "dev": "ts-node src/api/server.ts",
     "build": "tsc",
-    "start": "node dist/src/api/server.js || sleep 10",
+    "start": "node --watch dist/src/api/server.js",
     "test": "cross-env NODE_ENV=test jest",
-    "stress-test": "npm run build && cross-env NODE_ENV=test node dist/tests/stress_test.js",
-    "register:okx": "ts-node src/register-okx.ts"
+    "stress-test": "npm run build && cross-env NODE_ENV=test node dist/tests/stress_test.js"
   },
   "dependencies": {
     "@okxweb3/x402-core": "^0.1.0",

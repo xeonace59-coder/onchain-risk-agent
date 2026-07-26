@@ -22,16 +22,6 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.get('/debug/env', (req, res) => {
-  res.json({
-    has_okx_api_key: !!process.env.OKX_API_KEY,
-    has_okx_secret_key: !!process.env.OKX_SECRET_KEY,
-    has_okx_passphrase: !!process.env.OKX_PASSPHRASE,
-    okx_api_key_length: process.env.OKX_API_KEY ? process.env.OKX_API_KEY.length : 0,
-    node_env: process.env.NODE_ENV,
-  });
-});
-
 function reportAppAndServerSetup() {
   return express();
 }
@@ -138,7 +128,7 @@ app.post('/clawork/webhook', validateRequest(TaskInputSchema), async (req, res) 
 app.use(errorHandler);
 
 if (process.env.NODE_ENV !== 'test') {
-  const serverInstance = app.listen(port, async () => {
+  app.listen(port, async () => {
     logger.info(`Onchain Intel Agent listening at http://localhost:${port}`);
     if (resourceServer) {
       try {
@@ -149,23 +139,6 @@ if (process.env.NODE_ENV !== 'test') {
       }
     }
   });
-
-  const handleShutdown = (signal: string) => {
-    logger.info(`Received ${signal}. Starting graceful shutdown...`);
-    serverInstance.close(() => {
-      logger.info('HTTP server closed. Exiting process.');
-      process.exit(0);
-    });
-
-    // Force shutdown after 10 seconds if graceful shutdown is slow
-    setTimeout(() => {
-      logger.error('Graceful shutdown timed out. Force exiting.');
-      process.exit(1);
-    }, 10000);
-  };
-
-  process.on('SIGTERM', () => handleShutdown('SIGTERM'));
-  process.on('SIGINT', () => handleShutdown('SIGINT'));
 }
 
 export default app;
