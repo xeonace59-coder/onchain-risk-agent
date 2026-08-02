@@ -78,14 +78,17 @@ async function main() {
     }
   };
 
-  const base64Payload = Buffer.from(JSON.stringify(payload)).toString('base64');
+  let base64Payload = Buffer.from(JSON.stringify(payload)).toString('base64');
+  base64Payload = base64Payload.replace(/\s+/g, ''); // Strictly remove any wrapping/newlines/whitespace
 
   console.log('--- GENERATED CRYPTOGRAPHIC SIGNATURE DETAILS ---');
   console.log('Payer Address:', payerAddress);
   console.log('Nonce:', nonce);
   console.log('Signature:', signature);
-  console.log('\n--- PAYMENT-SIGNATURE HEADER VALUE (BASE64) ---');
+  console.log('\n--- PAYMENT-SIGNATURE HEADER VALUE (SINGLE LINE) ---');
   console.log(base64Payload);
+  console.log('\n--- COPY-PASTE READY CURL COMMAND ---');
+  console.log(`curl -s -X POST https://onchain-risk-agent.onrender.com/task-x402 -H "Content-Type: application/json" -H "PAYMENT-SIGNATURE: ${base64Payload}" -d '{"task_type":"risk_scan","target":"0x71C7656EC7ab88b098defB751B7401B5f6d8976F"}'`);
 }
 
 main().catch(console.error);
