@@ -4,7 +4,7 @@ const crypto = require('crypto');
 // Inputs for the signature
 const PRIVATE_KEY = process.env.TEST_PRIVATE_KEY || '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80'; // Default anvil/test private key
 const PAYEE_ADDRESS = process.env.X402_PAY_TO || '0x158E4AAb774Fb8331d6948584bb3E4E8c59c3F64'; // Target payee address (reads from env, defaults to your test wallet)
-const USDC_ASSET = '0x036cbd53842c5426634e7929541ec2318f3dcf7e'; // Base Sepolia USDC contract
+const USDC_ASSET = '0x036CbD53842c5426634e7929541eC2318f3dCF7e'; // Checksummed Base Sepolia USDC contract
 const AMOUNT = 5000n; // $0.005 in 6-decimal atomic units
 
 const account = privateKeyToAccount(PRIVATE_KEY);
