@@ -43,6 +43,55 @@ try {
   resourceServer = new x402ResourceServer(facilitatorClient)
     .register(networkId, new ExactEvmScheme());
 
+  // Register explicit lifecycle logging hooks
+  resourceServer.onBeforeVerify((context: any) => {
+    logger.info('[x402] Received verification request. Parsing payment payload...', {
+      metadata: {
+        payer: context.paymentPayload?.payment?.payer,
+        amount: context.paymentPayload?.payment?.amount,
+        nonce: context.paymentPayload?.payment?.nonce
+      }
+    });
+  });
+
+  resourceServer.onAfterVerify((context: any) => {
+    logger.info('[x402] Payment payload successfully verified by facilitator.', {
+      metadata: { isValid: context.result?.isValid }
+    });
+  });
+
+  resourceServer.onVerifyFailure((context: any) => {
+    logger.error('[x402] Payment payload verification FAILED.', {
+      metadata: {
+        error: context.error?.message || context.error,
+        invalidReason: context.error?.invalidReason,
+        invalidMessage: context.error?.invalidMessage
+      }
+    });
+  });
+
+  resourceServer.onBeforeSettle((context: any) => {
+    logger.info('[x402] Initiating on-chain payment settlement with facilitator...', {
+      metadata: { payer: context.paymentPayload?.payment?.payer }
+    });
+  });
+
+  resourceServer.onAfterSettle((context: any) => {
+    logger.info('[x402] On-chain payment settlement completed successfully.', {
+      metadata: { txHash: context.result?.transaction }
+    });
+  });
+
+  resourceServer.onSettleFailure((context: any) => {
+    logger.error('[x402] On-chain payment settlement FAILED.', {
+      metadata: {
+        error: context.error?.message || context.error,
+        errorMessage: context.error?.errorMessage,
+        errorReason: context.error?.errorReason
+      }
+    });
+  });
+
   const routesConfig = {
     'POST /task-x402': {
       accepts: {
