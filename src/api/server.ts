@@ -105,6 +105,17 @@ if (okxApiKey && okxSecretKey && okxPassphrase) {
 }
 
 // Coinbase Agent.market / MCP-Hive x402 Route Integration
+app.post('/task-x402', (req, res, next) => {
+  logger.info(`[TRACE] REQUEST RECEIVED on /task-x402 at ${new Date().toISOString()}`, {
+    metadata: {
+      headers: req.headers,
+      url: req.url,
+      method: req.method
+    }
+  });
+  next();
+});
+
 import x402Router from './x402-route';
 app.use(x402Router);
 
