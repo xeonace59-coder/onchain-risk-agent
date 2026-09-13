@@ -8,7 +8,7 @@ import logger from '../utils/logger';
 
 dotenv.config();
 
-const app = reportAppAndServerSetup();
+const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
@@ -22,15 +22,12 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-function reportAppAndServerSetup() {
-  return express();
-}
-
 // OKX A2MCP x402 Payment Integration
 const okxApiKey = process.env.OKX_API_KEY;
 const okxSecretKey = process.env.OKX_SECRET_KEY;
 const okxPassphrase = process.env.OKX_PASSPHRASE;
 const payTo = process.env.PAY_TO || '0x6d05cb3a50279600bf5dccbcf9c8342c57b9c325';
+const okxFacilitatorBaseUrl = process.env.OKX_FACILITATOR_BASE_URL || 'https://web3.okx.com';
 
 let resourceServer: any = null;
 
@@ -48,6 +45,7 @@ if (okxApiKey && okxSecretKey && okxPassphrase) {
       apiKey: okxApiKey,
       secretKey: okxSecretKey,
       passphrase: okxPassphrase,
+      baseUrl: okxFacilitatorBaseUrl,
       syncSettle: true,
     });
 
@@ -94,21 +92,6 @@ if (okxApiKey && okxSecretKey && okxPassphrase) {
   logger.warn('OKX API credentials missing. Running POST /task without x402 payment protection.');
 }
 
-// Coinbase Agent.market / MCP-Hive x402 Route Integration
-app.post('/task-x402', (req, res, next) => {
-  logger.info(`[TRACE] REQUEST RECEIVED on /task-x402 at ${new Date().toISOString()}`, {
-    metadata: {
-      headers: req.headers,
-      url: req.url,
-      method: req.method
-    }
-  });
-  next();
-});
-
-import x402Router from './x402-route';
-app.use(x402Router);
-
 // Task Endpoint
 app.post('/task', validateRequest(TaskInputSchema), async (req, res) => {
   try {
@@ -138,16 +121,32 @@ app.post('/clawork/webhook', validateRequest(TaskInputSchema), async (req, res) 
 
 app.use(errorHandler);
 
+async function initResourceServerWithRetry(server: any, initialDelayMs = 2000, maxDelayMs = 60000) {
+  let delay = initialDelayMs;
+  let attempt = 1;
+
+  while (true) {
+    try {
+      logger.info(`Attempting OKX x402 resource server initialization (attempt ${attempt})...`);
+      await server.initialize();
+      logger.info('OKX A2MCP x402 resource server initialized successfully');
+      break;
+    } catch (err) {
+      logger.error(`Failed to initialize OKX A2MCP x402 resource server (attempt ${attempt}). Retrying in ${delay}ms...`, { metadata: { error: err } });
+      await new Promise(resolve => setTimeout(resolve, delay));
+      delay = Math.min(delay * 2, maxDelayMs);
+      attempt++;
+    }
+  }
+}
+
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(port, async () => {
+  app.listen(port, () => {
     logger.info(`Onchain Intel Agent listening at http://localhost:${port}`);
     if (resourceServer) {
-      try {
-        await resourceServer.initialize();
-        logger.info('OKX A2MCP x402 resource server initialized successfully');
-      } catch (err) {
-        logger.error('Failed to initialize OKX A2MCP x402 resource server', { metadata: { error: err } });
-      }
+      initResourceServerWithRetry(resourceServer).catch(err => {
+        logger.error('Background OKX x402 initialization retry loop encountered unexpected error', { metadata: { error: err } });
+      });
     }
   });
 }
