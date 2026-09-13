@@ -83,7 +83,7 @@ if (okxApiKey && okxSecretKey && okxPassphrase) {
       },
     });
 
-    app.use(paymentMiddlewareFromHTTPServer(httpServer));
+    app.use(paymentMiddlewareFromHTTPServer(httpServer, undefined, undefined, false));
     logger.info('OKX A2MCP x402 payment protection loaded successfully on POST /task');
   } catch (err) {
     logger.error('Failed to load OKX A2MCP x402 middleware', { metadata: { error: err } });
