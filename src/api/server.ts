@@ -75,7 +75,7 @@ if (okxApiKey && okxSecretKey && okxPassphrase) {
           scheme: 'exact',
           network: 'eip155:196',
           payTo: payTo,
-          price: '$0.005', // 0.005 USDT fee
+          price: '$0.3', // 0.3 USDT fee
           maxTimeoutSeconds: 300,
         },
         description: 'Real-time on-chain risk analysis',
