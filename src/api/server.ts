@@ -30,6 +30,7 @@ const payTo = process.env.PAY_TO || '0x6d05cb3a50279600bf5dccbcf9c8342c57b9c325'
 const okxFacilitatorBaseUrl = process.env.OKX_FACILITATOR_BASE_URL || 'https://web3.okx.com';
 
 let resourceServer: any = null;
+let isResourceServerReady = false;
 
 if (okxApiKey && okxSecretKey && okxPassphrase) {
   try {
@@ -75,7 +76,7 @@ if (okxApiKey && okxSecretKey && okxPassphrase) {
           scheme: 'exact',
           network: 'eip155:196',
           payTo: payTo,
-          price: '$0.3', // 0.3 USDT fee
+          price: process.env.X402_AMOUNT ? `$${process.env.X402_AMOUNT}` : '$0.5',
           maxTimeoutSeconds: 300,
         },
         description: 'Real-time on-chain risk analysis',
@@ -91,6 +92,16 @@ if (okxApiKey && okxSecretKey && okxPassphrase) {
 } else {
   logger.warn('OKX API credentials missing. Running POST /task without x402 payment protection.');
 }
+
+// Initialization Guard Middleware for Payment-Gated Routes
+app.use((req, res, next) => {
+  if (resourceServer && !isResourceServerReady) {
+    if (req.path === '/task') {
+      return res.status(503).json({ status: 'error', error: 'Service initializing' });
+    }
+  }
+  next();
+});
 
 // Task Endpoint
 app.post('/task', validateRequest(TaskInputSchema), async (req, res) => {
@@ -121,7 +132,7 @@ app.post('/clawork/webhook', validateRequest(TaskInputSchema), async (req, res) 
 
 app.use(errorHandler);
 
-async function initResourceServerWithRetry(server: any, initialDelayMs = 2000, maxDelayMs = 60000) {
+export async function initResourceServerWithRetry(server: any, initialDelayMs = 2000, maxDelayMs = 60000) {
   let delay = initialDelayMs;
   let attempt = 1;
 
@@ -129,6 +140,7 @@ async function initResourceServerWithRetry(server: any, initialDelayMs = 2000, m
     try {
       logger.info(`Attempting OKX x402 resource server initialization (attempt ${attempt})...`);
       await server.initialize();
+      isResourceServerReady = true;
       logger.info('OKX A2MCP x402 resource server initialized successfully');
       break;
     } catch (err) {
